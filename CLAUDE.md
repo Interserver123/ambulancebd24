@@ -11,7 +11,7 @@ Top 3 in Dhaka map pack + organic for emergency ambulance searches (English + Ba
 - Content: Markdown/MDX content collections with Zod schemas; Keystatic for client edits
 - Hosting: Cloudflare Pages; `public/_redirects` holds the 301 map
 - Form: Pages Function + Turnstile + Resend email + Telegram alert to dispatch
-- Analytics: GA4 via Cloudflare Zaraz; track every `tel:` and `wa.me` click
+- Analytics: Google Tag Manager (`GTM-N5WX74PC`, ID in `src/data/analytics.ts`) loads GA4 and all tags; track every `tel:` and `wa.me` click via `dataLayer`. Zaraz must not also send to GA4 (double counting)
 - `trailingSlash: 'always'` — never change an existing URL without a 301 entry
 
 ## Single source of truth
@@ -98,7 +98,7 @@ Every technical decision must favour crawlability, speed and clarity for Google.
 - Targets: LCP < 2.5s, INP < 200ms, CLS < 0.1. Lighthouse CI fails below: Performance 95, SEO 100, Accessibility 95, Best Practices 95.
 - Images via `astro:assets` → AVIF/WebP, responsive `srcset`, lazy below the fold, `fetchpriority="high"` only on the LCP image.
 - Fonts self-hosted, subset, `font-display: swap`, preload the 2 critical files only.
-- Total JS per page < 30KB. Third-party scripts only through Cloudflare Zaraz. No sliders, animation libraries or icon fonts.
+- First-party JS per page < 30KB (the GTM container is excluded from this budget). Third-party scripts only through GTM, never hard-coded in pages; keep the container lean and load non-essential tags after page load. No sliders, animation libraries or icon fonts.
 
 **Structured data**
 - One JSON-LD `@graph` per page with stable `@id`s, generated from `business.ts` + page data, typed with `schema-dts`.
@@ -110,7 +110,7 @@ Every technical decision must favour crawlability, speed and clarity for Google.
 - Security headers via `public/_headers` (HSTS, X-Content-Type-Options, Referrer-Policy).
 
 **Measurement**
-- GA4 via Zaraz with events: `call_click` (tel:), `whatsapp_click` (wa.me), `form_submit`. GSC verified by DNS. GBP link uses `?utm_source=google&utm_medium=gbp&utm_campaign=local`.
+- GA4 via GTM. Site pushes `dataLayer` events `call_click` (tel:), `whatsapp_click` (wa.me), `form_submit` (with `placement`, `page`, `location`); GTM custom-event triggers send them to GA4 as Key events. GTM snippet: async in `<head>` + noscript iframe after `<body>`, in `BaseLayout.astro` only. GSC verified by DNS. GBP link uses `?utm_source=google&utm_medium=gbp&utm_campaign=local`.
 
 ## Page output standard
 H1–H3, meta title ≤60 chars, meta description ≤155 chars, slug, internal links (anchor → target), CTA placements, FAQ, schema.

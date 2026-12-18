@@ -8,6 +8,7 @@ import archivo700 from '@fontsource/archivo/files/archivo-latin-700-normal.woff2
 import hind400 from '@fontsource/hind-siliguri/files/hind-siliguri-latin-400-normal.woff2?url';
 import hind400bn from '@fontsource/hind-siliguri/files/hind-siliguri-bengali-400-normal.woff2?url';
 import { business } from '../data/business';
+import { GTM_ID } from '../data/analytics';
 
 interface Alternate {
   hreflang: string;
@@ -58,6 +59,20 @@ const ogLocale = lang === 'bn' ? 'bn_BD' : 'en_BD';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Google Tag Manager (official snippet, async: does not block rendering) -->
+    <script is:inline define:vars={{ gtmId: GTM_ID }}>
+      (function (w, d, s, l, i) {
+        w[l] = w[l] || [];
+        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        var f = d.getElementsByTagName(s)[0],
+          j = d.createElement(s),
+          dl = l != 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        f.parentNode.insertBefore(j, f);
+      })(window, document, 'script', 'dataLayer', gtmId);
+    </script>
+    <!-- End Google Tag Manager -->
     <title>{title}</title>
     <meta name="description" content={description} />
     {/* Google Search Console ownership: home page only. Keep this tag, or verification is lost. */}
@@ -104,7 +119,8 @@ const ogLocale = lang === 'bn' ? 'bn_BD' : 'en_BD';
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
     <!--
-      GA4 runs through Cloudflare Zaraz. This sends one event per tel: / WhatsApp / data-event click.
+      One dataLayer event per tel: / WhatsApp / data-event click, for GTM custom-event triggers
+      (call_click, whatsapp_click, ...). Also sent to Zaraz if it is still enabled.
       Each CTA carries data-placement so reports show which button was used.
     -->
     <script is:inline>
@@ -117,12 +133,23 @@ const ogLocale = lang === 'bn' ? 'bn_BD' : 'en_BD';
         if (!name) return;
         var data = { placement: a.dataset.placement || 'unknown', page: location.pathname };
         if (a.dataset.location) data.location = a.dataset.location;
+        (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: name }, data));
         if (window.zaraz && window.zaraz.track) window.zaraz.track(name, data);
-        else (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: name }, data));
       });
     </script>
   </head>
   <body class="pb-[calc(64px+env(safe-area-inset-bottom))] md:pb-0">
+    <!-- Google Tag Manager (noscript) -->
+    <noscript
+      ><iframe
+        src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+        height="0"
+        width="0"
+        class="hidden"
+        title="Google Tag Manager"></iframe
+      ></noscript
+    >
+    <!-- End Google Tag Manager (noscript) -->
     <slot />
   </body>
 </html>

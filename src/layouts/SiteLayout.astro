@@ -218,7 +218,9 @@ const { nav } = await homeData();
         if (!res.ok) throw new Error(String(res.status));
         form.reset();
         status.textContent = successText;
-        (window as unknown as { zaraz?: { track: (n: string, d: object) => void } }).zaraz?.track('form_submit', { page: location.pathname });
+        const w = window as unknown as { dataLayer?: object[]; zaraz?: { track: (n: string, d: object) => void } };
+        (w.dataLayer = w.dataLayer || []).push({ event: 'form_submit', page: location.pathname });
+        w.zaraz?.track('form_submit', { page: location.pathname });
       } catch {
         status.textContent = form.dataset.error ?? '';
       } finally {
